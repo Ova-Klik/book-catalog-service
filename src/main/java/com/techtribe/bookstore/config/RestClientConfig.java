@@ -8,13 +8,21 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class RestClientConfig {
 
-    @Value("${gutendex.base-url}")
-    private String gutendexBaseUrl;
+        @Value("${gutenberg.base-url}")
+        private String gutenbergBaseUrl;
 
-    @Bean
-    public RestClient gutendexRestClient() {
-        return RestClient.builder()
-                .baseUrl(gutendexBaseUrl)
-                .build();
-    }
+        @Value("${gutenberg.api-key}")
+        private String gutenbergApiKey;
+
+        @Value("${gutenberg.api-host}")
+        private String gutenbergApiHost;
+
+        @Bean
+        public RestClient gutenbergRestClient() {
+                return RestClient.builder()
+                        .baseUrl(gutenbergBaseUrl)
+                        .defaultHeader("x-rapidapi-key", gutenbergApiKey)
+                        .defaultHeader("x-rapidapi-host", gutenbergApiHost)
+                        .build();
+        }
 }

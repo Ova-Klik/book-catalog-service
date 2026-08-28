@@ -9,7 +9,6 @@ import java.util.List;
 @Getter
 @Setter
 public class GutenbergResponseDto {
-    private int count;
     private String next;
     private String previous;
     private List<GutenbergBookDto> results;

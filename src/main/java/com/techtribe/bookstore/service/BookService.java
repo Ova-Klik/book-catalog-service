@@ -1,6 +1,5 @@
 package com.techtribe.bookstore.service;
 
-import com.techtribe.bookstore.dtos.GutenbergAuthorDto;
 import com.techtribe.bookstore.dtos.GutenbergBookDto;
 import com.techtribe.bookstore.dtos.GutenbergResponseDto;
 import com.techtribe.bookstore.data.model.Book;
@@ -8,6 +7,8 @@ import com.techtribe.bookstore.data.repository.BookRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -19,12 +20,12 @@ public class BookService {
     private static final Logger log = LoggerFactory.getLogger(BookService.class);
 
     private final BookRepository bookRepository;
-    private final RestClient gutendexRestClient;
+    private final RestClient gutenbergRestClient;
 
     @Autowired
     public BookService(BookRepository bookRepository, RestClient gutendexRestClient) {
         this.bookRepository = bookRepository;
-        this.gutendexRestClient = gutendexRestClient;
+        this.gutenbergRestClient = gutendexRestClient;
     }
 
     public List<Book> getBooksByCategory(String category) {
@@ -55,15 +56,15 @@ public class BookService {
             return local;
         }
 
-        log.info("No local results for author: {}. Falling back to Gutendex.", authorName);
+        log.info("No local results for author: {}. Falling back to Gutenberg.", authorName);
         return fetchAndPersist("search", authorName);
     }
 
     private List<Book> fetchAndPersist(String paramName, String value) {
-        log.info("Calling Gutendex: {}={}", paramName, value);
+        log.info("Calling Gutenberg: {}={}", paramName, value);
 
         try {
-            GutenbergResponseDto response = gutendexRestClient.get()
+            GutenbergResponseDto response = gutenbergRestClient.get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/books/")
                             .queryParam(paramName, value)
@@ -74,7 +75,7 @@ public class BookService {
             int resultCount = (response != null && response.getResults() != null)
                     ? response.getResults().size()
                     : 0;
-            log.info("Gutendex returned {} result(s) for {}={}", resultCount, paramName, value);
+            log.info("Gutenberg returned {} result(s) for {}={}", resultCount, paramName, value);
 
             if (resultCount == 0) {
                 return List.of();
@@ -89,7 +90,7 @@ public class BookService {
             return saved;
 
         } catch (Exception e) {
-            log.error("Gutendex call failed for {}={}", paramName, value, e);
+            log.error("Gutenberg call failed for {}={}", paramName, value, e);
             throw e;
         }
 
@@ -101,16 +102,18 @@ public class BookService {
         book.setTitle(dto.getTitle());
 
         String author = dto.getAuthors() != null && !dto.getAuthors().isEmpty()
-                ? dto.getAuthors().getFirst().getName()
+                ? dto.getAuthors().get(0).getName()
                 : "Unknown";
         book.setAuthor(author);
 
         book.setSubjects(dto.getSubjects());
         book.setDownloadCount(dto.getDownloadCount());
-
-        String cover = dto.getFormats() != null ? dto.getFormats().get("image/jpeg") : null;
-        book.setCoverImageUrl(cover);
+        book.setCoverImageUrl(dto.getCoverImage());
 
         return book;
+    }
+
+    public Page<Book> getAllBooks(Pageable pageable) {
+        return bookRepository.findAll(pageable);
     }
 }

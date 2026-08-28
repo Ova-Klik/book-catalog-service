@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.List;
-import java.util.Map;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Getter
@@ -19,5 +18,6 @@ public class GutenbergBookDto {
     @JsonProperty("download_count")
     private Long downloadCount;
 
-    private Map<String, String> formats;
+    @JsonProperty("cover_image")
+    private String coverImage;
 }
