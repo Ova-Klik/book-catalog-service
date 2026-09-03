@@ -22,6 +22,7 @@ public class SearchLog {
     @Enumerated(EnumType.STRING)
     private SearchType searchType;
 
+    private String requestedBy;
     private String searchTerm;
     private boolean resultFound;
     private Integer resultCount;

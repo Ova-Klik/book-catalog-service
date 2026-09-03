@@ -11,6 +11,9 @@ import java.util.List;
 @Service
 public interface BookRepository extends JpaRepository<Book, Long> {
 
+    @Query("SELECT DISTINCT s FROM  Book b JOIN b.subjects s ORDER BY s")
+    List<String> findAllDistinctSubjects();
+
     List<Book> findByAuthorContainingIgnoreCase(String author);
 
     @Query("SELECT DISTINCT b FROM Book b JOIN b.subjects s WHERE LOWER(s) LIKE LOWER(CONCAT('%', :subject, '%'))")

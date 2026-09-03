@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface SearchLogRepository extends JpaRepository<SearchLog, Long> {
 
-    Page<SearchLog> findALl(Pageable pageable);
+    Page<SearchLog> findAll(Pageable pageable);
     List<SearchLog> findByRequestedBy(String requestedBy);
-    List<SearchLog> findResultFoundFalse();
+    List<SearchLog> findByResultFoundFalse();
 }
